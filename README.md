@@ -14,7 +14,40 @@ Este projeto é uma simulação de uma API de e-commerce robusta, construída co
 - **Kubernetes**: Manifestos para orquestração de containers (Deployment, Service, ConfigMap, Secrets).
 - **Terraform**: Infraestrutura como código (IaC) para provisionamento de clusters Kubernetes na AWS (EKS), Azure (AKS) e GCP (GKE).
 - **BcryptJS**: Para hashing de senhas.
+- **Zod**: Validação de esquemas para garantir a integridade dos dados de entrada (body, query, params).
 - **Axios**: Cliente HTTP para consumir a API externa ViaCEP.
+
+## 🛡️ Validação de Dados com Zod
+
+A aplicação utiliza a biblioteca **Zod** para garantir que os dados enviados para a API (via `body`, `query` ou `params`) estejam corretos antes mesmo de chegarem aos Controllers.
+
+### Como funciona?
+
+1.  **Definição de Schemas**: Localizados em `src/validators/`, os schemas definem o formato esperado, tipos de dados (string, number, boolean) e regras de validação (email válido, tamanho mínimo, campos obrigatórios).
+2.  **Middleware de Validação**: O arquivo `src/middlewares/validate.js` contém uma função que intercepta a requisição e a valida contra o schema Zod correspondente.
+3.  **Interceptação de Erros**: Se os dados forem inválidos, a API interrompe o processamento e retorna um erro `400 Bad Request` com uma lista detalhada dos campos que falharam.
+
+### Exemplo de Resposta de Erro
+```json
+{
+  "error": "Erro de validação",
+  "details": [
+    {
+      "path": "body.email",
+      "message": "Invalid email"
+    },
+    {
+      "path": "body.password",
+      "message": "String must contain at least 6 character(s)"
+    }
+  ]
+}
+```
+
+### Vantagens
+- **Segurança**: Impede a entrada de dados malformados no banco de dados.
+- **Fail-fast**: Erros são detectados logo no início do ciclo da requisição.
+- **Documentação Implícita**: Os schemas servem como uma definição clara do contrato de cada endpoint.
 
 ## 🏗️ Arquitetura do Projeto
 
@@ -22,6 +55,7 @@ O projeto segue uma arquitetura em camadas para garantir a separação de respon
 
 - **Models**: Definem a estrutura dos dados e as associações entre as entidades do banco de dados.
 - **Controllers**: Gerenciam as requisições HTTP, processam os dados e retornam as respostas.
+- **Validators**: Camada de validação baseada em Zod para assegurar que os dados recebidos seguem o contrato esperado.
 - **Services**: Contêm a lógica de negócio da aplicação, desacoplando-a dos controllers.
 - **Routes**: Definem os endpoints da API e vinculam as rotas aos controllers correspondentes.
 - **Middlewares**: Funções intermediárias, como a verificação de tokens JWT para rotas protegidas.
