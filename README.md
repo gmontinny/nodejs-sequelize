@@ -108,6 +108,31 @@ Para testar a API através do Swagger, siga este fluxo obrigatório de autentica
 
 ## 🗄️ Banco de Dados e Integridade
 
+### Modelo Entidade-Relacionamento (DER)
+
+Abaixo está a representação visual das entidades e seus respectivos relacionamentos no banco de dados.
+
+![Diagrama de Entidade Relacionamento](./der.png)
+
+#### Descrição das Entidades e Relacionamentos:
+
+- **Usuários e Funções (`users`, `roles`, `user_roles`)**:
+  - Um usuário pode ter múltiplas funções e uma função pode ser atribuída a múltiplos usuários (Muitos-para-Muitos via `user_roles`).
+- **Produtos e Status (`products`, `product_statuses`)**:
+  - Cada produto possui um status (ex: ativo, inativo, fora de estoque). Um status pode estar associado a vários produtos (Um-para-Muitos).
+- **Categorias (`categories`)**:
+  - Possui um relacionamento de autorreferência (`parent_id`) para permitir categorias e subcategorias em níveis infinitos.
+- **Produtos, Categorias e Tags (`products`, `categories`, `tags`)**:
+  - Um produto pode pertencer a várias categorias e ter várias tags (Muitos-para-Muitos via `product_categories` e `product_tags`).
+- **Pedidos e Sessões (`sales_orders`, `sessions`, `users`)**:
+  - Um pedido é obrigatoriamente vinculado a um usuário e a uma sessão ativa.
+- **Itens do Pedido (`order_products`)**:
+  - Contém o "snapshot" do produto no momento da compra (sku, preço, nome), vinculado a um pedido (`sales_orders`).
+- **Transações de Cartão (`cc_transactions`)**:
+  - Armazena os detalhes do processamento de pagamento vinculados a um pedido específico.
+- **Cupons (`coupons`)**:
+  - Podem ser aplicados a pedidos para conceder descontos.
+
 ### Inicialização
 O banco de dados é inicializado automaticamente com o script localizado em `scripts/e-commece.sql` através do volume mapeado no Docker Compose. O Sequelize também está configurado para sincronizar os modelos (`sync({ alter: true })`) durante o desenvolvimento.
 
