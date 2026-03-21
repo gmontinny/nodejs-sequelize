@@ -11,6 +11,8 @@ Este projeto é uma simulação de uma API de e-commerce robusta, construída co
 - **JWT (JSON Web Token)**: Utilizado para a camada de segurança e autenticação.
 - **Swagger**: Utilizado para documentar e testar a API.
 - **Docker & Docker Compose**: Para containerização da aplicação e do banco de dados.
+- **Kubernetes**: Manifestos para orquestração de containers (Deployment, Service, ConfigMap, Secrets).
+- **Terraform**: Infraestrutura como código (IaC) para provisionamento de clusters Kubernetes na AWS (EKS), Azure (AKS) e GCP (GKE).
 - **BcryptJS**: Para hashing de senhas.
 
 ## 🏗️ Arquitetura do Projeto
@@ -53,6 +55,36 @@ O projeto segue uma arquitetura em camadas para garantir a separação de respon
 4.  **Documentação Swagger**:
     Acesse `http://localhost:3000/api-docs` para visualizar e testar todos os endpoints disponíveis na API de forma interativa.
 
+### Executar no Kubernetes (k8s)
+
+Os arquivos de manifesto estão localizados na pasta `/k8s`.
+
+1. **Criar os recursos de configuração**:
+   ```bash
+   kubectl apply -f k8s/config.yaml
+   ```
+
+2. **Subir o banco de dados**:
+   ```bash
+   kubectl apply -f k8s/postgres.yaml
+   ```
+
+3. **Subir a aplicação**:
+   *(Lembre-se de atualizar a imagem no arquivo `k8s/app.yaml` para sua imagem no registro)*
+   ```bash
+   kubectl apply -f k8s/app.yaml
+   ```
+
+### Infraestrutura com Terraform
+
+As configurações para provisionar clusters Kubernetes estão em `/terraform`:
+
+- **AWS (EKS)**: `terraform/aws`
+- **Azure (AKS)**: `terraform/azure`
+- **Google Cloud (GKE)**: `terraform/gcp`
+
+Para usar, acesse a pasta desejada, execute `terraform init` e `terraform apply`.
+
 ## 📖 Como usar o Swagger
 
 Para testar a API através do Swagger, siga este fluxo obrigatório de autenticação:
@@ -70,6 +102,9 @@ Para testar a API através do Swagger, siga este fluxo obrigatório de autentica
 *   **Refresh Token**: Um UUID único armazenado no banco de dados, utilizado para gerar novos Access Tokens. Expira em 7 dias.
 *   **BcryptJS**: As senhas dos usuários são criptografadas antes de serem salvas no banco de dados através de Hooks do Sequelize.
 *   **Middlewares**: Um middleware de autenticação verifica a validade do token em cada requisição protegida.
+*   **Rate Limiting**: Implementado para proteger a API contra ataques de força bruta e abuso.
+    *   **Geral**: Limite de 100 requisições a cada 15 minutos por IP.
+    *   **Autenticação**: Limite rigoroso de 10 tentativas de login ou registro por hora por IP.
 
 ## 🗄️ Banco de Dados e Integridade
 

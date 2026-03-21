@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: node-sequelize-app
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: node-sequelize-app
+data:
+  DB_HOST: postgres-service
+  DB_PORT: "5432"
+  DB_NAME: db
+  PORT: "3000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: node-sequelize-app
+type: Opaque
+stringData:
+  DB_USER: gmontinny
+  DB_PASS: Gmontinny2026
+  JWT_SECRET: Qanwzb4Fi5EITVY3mSCKfJWUjoq6lBxL

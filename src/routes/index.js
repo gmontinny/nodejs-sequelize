@@ -1,4 +1,5 @@
 const { Router } = require('express');
+const { apiLimiter, authLimiter } = require('../middlewares/rateLimit');
 const AuthController = require('../controllers/AuthController');
 const UserController = require('../controllers/UserController');
 const ProductController = require('../controllers/ProductController');
@@ -15,10 +16,13 @@ const authMiddleware = require('../middlewares/auth');
 
 const routes = new Router();
 
-// Rotas de Autenticação
-routes.post('/register', AuthController.register);
-routes.post('/login', AuthController.login);
-routes.post('/refresh-token', AuthController.refresh);
+// Aplicar rate limit global (API Limiter)
+routes.use(apiLimiter);
+
+// Rotas de Autenticação com rate limit mais rigoroso
+routes.post('/register', authLimiter, AuthController.register);
+routes.post('/login', authLimiter, AuthController.login);
+routes.post('/refresh-token', authLimiter, AuthController.refresh);
 
 // Rotas Protegidas
 routes.use(authMiddleware);

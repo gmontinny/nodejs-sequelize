@@ -193,13 +193,56 @@
  *           type: integer
  *         subtotal:
  *           type: number
- */
-
-/**
- * @swagger
+ *     ErrorResponse:
+ *       type: object
+ *       properties:
+ *         status:
+ *           type: integer
+ *         message:
+ *           type: string
+ *       example:
+ *         status: 400
+ *         message: "Descrição detalhada do erro ocorrido."
+ *     AuthResponse:
+ *       type: object
+ *       properties:
+ *         user:
+ *           $ref: '#/components/schemas/User'
+ *         token:
+ *           type: string
+ *           description: JWT Access Token
+ *         refreshToken:
+ *           type: string
+ *           description: Refresh Token UUID
+ *   responses:
+ *     UnauthorizedError:
+ *       description: Acesso negado. Token JWT ausente ou inválido.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ErrorResponse'
+ *     ForbiddenError:
+ *       description: Você não tem permissão para realizar esta ação.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ErrorResponse'
+ *     NotFoundError:
+ *       description: O recurso solicitado não foi encontrado.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ErrorResponse'
+ *     ValidationError:
+ *       description: Erro de validação nos dados enviados.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ErrorResponse'
  * /register:
  *   post:
  *     summary: Registra um novo usuário
+ *     description: Cria uma nova conta de usuário para acessar a API. Possui rate limit rigoroso (10 tentativas por hora).
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -215,21 +258,41 @@
  *             properties:
  *               first_name:
  *                 type: string
+ *                 example: João
  *               last_name:
  *                 type: string
+ *                 example: Silva
  *               email:
  *                 type: string
+ *                 format: email
+ *                 example: joao.silva@example.com
  *               password:
  *                 type: string
- *               active:
- *                 type: boolean
- *                 default: true
+ *                 format: password
+ *                 example: "senha123"
  *     responses:
  *       201:
  *         description: Usuário criado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AuthResponse'
+ *       400:
+ *         description: Erro de validação ou email já cadastrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Muitas tentativas de registro
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  * /login:
  *   post:
- *     summary: Autentica um usuário e retorna o token JWT e o Refresh Token
+ *     summary: Autentica um usuário
+ *     description: Realiza o login do usuário e retorna os tokens de acesso. Possui rate limit rigoroso (10 tentativas por hora).
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -237,29 +300,41 @@
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - email
+ *               - password
  *             properties:
  *               email:
  *                 type: string
+ *                 format: email
+ *                 example: joao.silva@example.com
  *               password:
  *                 type: string
+ *                 format: password
+ *                 example: "senha123"
  *     responses:
  *       200:
  *         description: Login realizado com sucesso
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 user:
- *                   $ref: '#/components/schemas/User'
- *                 token:
- *                   type: string
- *                 refreshToken:
- *                   type: string
- * 
+ *               $ref: '#/components/schemas/AuthResponse'
+ *       401:
+ *         description: Credenciais inválidas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Muitas tentativas de login
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  * /refresh-token:
  *   post:
- *     summary: Gera um novo access token a partir de um refresh token válido
+ *     summary: Renova o access token
+ *     description: Gera um novo access token a partir de um refresh token válido. Possui rate limit rigoroso (10 tentativas por hora).
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -272,35 +347,52 @@
  *             properties:
  *               refreshToken:
  *                 type: string
+ *                 format: uuid
+ *                 example: "550e8400-e29b-41d4-a716-446655440000"
  *     responses:
  *       200:
  *         description: Token renovado com sucesso
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 user:
- *                   $ref: '#/components/schemas/User'
- *                 token:
- *                   type: string
- *                 refreshToken:
- *                   type: string
+ *               $ref: '#/components/schemas/AuthResponse'
  *       401:
  *         description: Refresh Token inválido ou expirado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Muitas tentativas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  * 
  * /users:
  *   get:
  *     summary: Retorna a lista de usuários
+ *     description: Retorna uma lista com todos os usuários cadastrados. Requer autenticação JWT.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Lista de usuários
+ *         description: Lista de usuários retornada com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/User'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       403:
+ *         $ref: '#/components/responses/ForbiddenError'
  * /users/{id}:
  *   get:
  *     summary: Busca um usuário pelo ID
+ *     description: Retorna os detalhes de um usuário específico. Requer autenticação JWT.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -308,13 +400,24 @@
  *       - in: path
  *         name: id
  *         required: true
+ *         description: ID único do usuário
  *         schema:
  *           type: integer
+ *           example: 1
  *     responses:
  *       200:
  *         description: Usuário encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       404:
+ *         $ref: '#/components/responses/NotFoundError'
  *   put:
  *     summary: Atualiza um usuário
+ *     description: Altera os dados de um usuário existente. Requer autenticação JWT.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -322,18 +425,31 @@
  *       - in: path
  *         name: id
  *         required: true
+ *         description: ID do usuário a ser atualizado
  *         schema:
  *           type: integer
  *     requestBody:
+ *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/User'
  *     responses:
  *       200:
- *         description: Usuário atualizado
+ *         description: Usuário atualizado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       404:
+ *         $ref: '#/components/responses/NotFoundError'
  *   delete:
  *     summary: Remove um usuário
+ *     description: Exclui permanentemente um usuário do sistema. Requer autenticação JWT.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -341,23 +457,38 @@
  *       - in: path
  *         name: id
  *         required: true
+ *         description: ID do usuário a ser removido
  *         schema:
  *           type: integer
  *     responses:
  *       204:
- *         description: Usuário removido
- *
+ *         description: Usuário removido com sucesso
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       404:
+ *         $ref: '#/components/responses/NotFoundError'
+ * 
  * /products:
  *   get:
  *     summary: Retorna a lista de produtos
+ *     description: Retorna todos os produtos cadastrados. Requer autenticação JWT.
  *     tags: [Products]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Lista de produtos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Product'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
  *   post:
  *     summary: Cria um novo produto
+ *     description: Adiciona um novo produto ao catálogo. Requer autenticação JWT.
  *     tags: [Products]
  *     security:
  *       - bearerAuth: []
@@ -369,7 +500,15 @@
  *             $ref: '#/components/schemas/Product'
  *     responses:
  *       201:
- *         description: Produto criado
+ *         description: Produto criado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Product'
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
  * /products/{id}:
  *   get:
  *     summary: Busca um produto pelo ID

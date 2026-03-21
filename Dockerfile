@@ -15,5 +15,5 @@ COPY . .
 # Expor a porta que a aplicação utiliza
 EXPOSE 3000
 
-# Comando para iniciar a aplicação
-CMD ["npm", "run", "dev"]
+# Comando para iniciar a aplicação em produção
+CMD ["npm", "start"]
