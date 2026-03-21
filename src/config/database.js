@@ -10,6 +10,8 @@ const sequelize = new Sequelize(process.env.DB_NAME, process.env.DB_USER, proces
     timestamps: true,
     underscored: true,
     underscoredAll: true,
+    createdAt: 'inserted_at',
+    updatedAt: 'updated_at',
   }
 });
 

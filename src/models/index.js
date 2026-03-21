@@ -10,6 +10,9 @@ const Session = require('./Session');
 const RefreshToken = require('./RefreshToken');
 const CcTransaction = require('./CcTransaction');
 const OrderProduct = require('./OrderProduct');
+const Address = require('./Address');
+const Customer = require('./Customer');
+const Supplier = require('./Supplier');
 
 // User <-> Role (Many-to-Many via UserRole)
 User.belongsToMany(Role, { through: 'user_roles', foreignKey: 'user_id', otherKey: 'role_id' });
@@ -55,6 +58,14 @@ CcTransaction.belongsTo(SalesOrder, { foreignKey: 'order_id' });
 SalesOrder.hasMany(OrderProduct, { foreignKey: 'order_id' });
 OrderProduct.belongsTo(SalesOrder, { foreignKey: 'order_id' });
 
+// Customer <-> Address (Many-to-One)
+Customer.belongsTo(Address, { foreignKey: 'address_id' });
+Address.hasMany(Customer, { foreignKey: 'address_id' });
+
+// Supplier <-> Address (Many-to-One)
+Supplier.belongsTo(Address, { foreignKey: 'address_id' });
+Address.hasMany(Supplier, { foreignKey: 'address_id' });
+
 module.exports = {
   User,
   Role,
@@ -68,4 +79,7 @@ module.exports = {
   RefreshToken,
   CcTransaction,
   OrderProduct,
+  Address,
+  Customer,
+  Supplier,
 };

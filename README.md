@@ -6,7 +6,7 @@ Este projeto é uma simulação de uma API de e-commerce robusta, construída co
 
 - **Node.js**: Ambiente de execução JavaScript server-side.
 - **Express**: Framework web para Node.js.
-- **Sequelize**: ORM (Object-Relational Mapping) para Node.js, utilizado para interagir com o PostgreSQL.
+- **Sequelize**: ORM (Object-Relational Mapping) para Node.js, configurado com `underscored: true` para mapeamento automático de snake_case.
 - **PostgreSQL**: Banco de dados relacional.
 - **JWT (JSON Web Token)**: Utilizado para a camada de segurança e autenticação.
 - **Swagger**: Utilizado para documentar e testar a API.
@@ -14,6 +14,7 @@ Este projeto é uma simulação de uma API de e-commerce robusta, construída co
 - **Kubernetes**: Manifestos para orquestração de containers (Deployment, Service, ConfigMap, Secrets).
 - **Terraform**: Infraestrutura como código (IaC) para provisionamento de clusters Kubernetes na AWS (EKS), Azure (AKS) e GCP (GKE).
 - **BcryptJS**: Para hashing de senhas.
+- **Axios**: Cliente HTTP para consumir a API externa ViaCEP.
 
 ## 🏗️ Arquitetura do Projeto
 
@@ -116,6 +117,9 @@ Abaixo está a representação visual das entidades e seus respectivos relaciona
 
 #### Descrição das Entidades e Relacionamentos:
 
+- **Endereços, Clientes e Fornecedores (`addresses`, `customers`, `suppliers`)**:
+  - `addresses` armazena informações de localização compatíveis com o formato da API ViaCEP.
+  - Tanto `customers` quanto `suppliers` possuem um relacionamento (Muitos-para-Um) com `addresses`.
 - **Usuários e Funções (`users`, `roles`, `user_roles`)**:
   - Um usuário pode ter múltiplas funções e uma função pode ser atribuída a múltiplos usuários (Muitos-para-Muitos via `user_roles`).
 - **Produtos e Status (`products`, `product_statuses`)**:
@@ -133,8 +137,55 @@ Abaixo está a representação visual das entidades e seus respectivos relaciona
 - **Cupons (`coupons`)**:
   - Podem ser aplicados a pedidos para conceder descontos.
 
-### Inicialização
-O banco de dados é inicializado automaticamente com o script localizado em `scripts/e-commece.sql` através do volume mapeado no Docker Compose. O Sequelize também está configurado para sincronizar os modelos (`sync({ alter: true })`) durante o desenvolvimento.
+### 🌐 Integração com ViaCEP
+O projeto conta com um serviço dedicado para consumo da API [ViaCEP](https://viacep.com.br/).
+- **Endpoint**: `GET /addresses/cep/:cep`
+- **Funcionalidade**: Permite buscar automaticamente dados como logradouro, bairro, cidade e UF a partir de um CEP válido.
+- **Uso**: Facilita o preenchimento de endereços para `Customers` e `Suppliers`.
+
+### 📋 Padronização de Dados
+O Sequelize foi configurado para garantir consistência entre o código e o banco de dados legível:
+- **Timestamps**: Os campos `createdAt` e `updatedAt` do Sequelize são mapeados automaticamente para `inserted_at` e `updated_at` no banco.
+- **Naming Convention**: A opção `underscored: true` está ativa, convertendo nomes de campos em camelCase para snake_case no SQL (ex: `firstName` vira `first_name`).
+
+### Migrations do Sequelize CLI
+O projeto utiliza o **Sequelize CLI** para gerenciar as mudanças no esquema do banco de dados através de migrations, permitindo o versionamento e a integridade do banco em diferentes ambientes.
+
+#### Comandos Principais:
+
+- **Executar Migrations**: Aplica todas as migrations pendentes ao banco de dados.
+    ```bash
+    npx sequelize-cli db:migrate
+    ```
+
+- **Reverter Última Migration**: Desfaz a última migration aplicada com sucesso.
+    ```bash
+    npx sequelize-cli db:migrate:undo
+    ```
+
+- **Reverter Todas as Migrations**: Volta o banco ao estado inicial (Cuidado!).
+    ```bash
+    npx sequelize-cli db:migrate:undo:all
+    ```
+
+- **Resetar Banco de Dados**: Executa o undo de tudo e aplica todas as migrations novamente.
+    ```bash
+    npx sequelize-cli db:migrate:undo:all ; npx sequelize-cli db:migrate
+    ```
+
+- **Gerar Nova Migration**: Cria um arquivo de migration vazio no diretório `migrations/`.
+    ```bash
+    npx sequelize-cli migration:generate --name nome-da-migration
+    ```
+
+#### Fluxo de Trabalho Recomendado:
+1. Crie uma nova migration com o comando `migration:generate`.
+2. Edite o arquivo gerado em `migrations/` definindo os métodos `up` (o que fazer) e `down` (como desfazer).
+3. Execute `npx sequelize-cli db:migrate` para aplicar a mudança.
+4. Verifique no banco se as tabelas/campos foram criados corretamente.
+
+> **Dica**: Se estiver rodando via Docker, você pode executar as migrations de dentro do container com:
+> `docker exec -it node-app npx sequelize-cli db:migrate`
 
 ### Regras de Chaves Estrangeiras (Integridade Referencial)
 O sistema utiliza restrições de integridade rigorosas. Para realizar inserções via API ou scripts, respeite a ordem de precedência das entidades:

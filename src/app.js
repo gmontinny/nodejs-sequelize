@@ -30,9 +30,7 @@ class App {
       await sequelize.authenticate();
       console.log('Banco de dados conectado com sucesso.');
       
-      // Em ambiente de desenvolvimento, sincroniza as tabelas
-      await sequelize.sync({ alter: true });
-      console.log('Modelos sincronizados com o banco de dados.');
+      console.log('Utilize "npx sequelize-cli db:migrate" para sincronizar o banco.');
     } catch (error) {
       console.error('Erro ao conectar ao banco de dados:', error);
     }

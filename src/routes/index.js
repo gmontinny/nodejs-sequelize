@@ -12,6 +12,9 @@ const ProductStatusController = require('../controllers/ProductStatusController'
 const SessionController = require('../controllers/SessionController');
 const CcTransactionController = require('../controllers/CcTransactionController');
 const OrderProductController = require('../controllers/OrderProductController');
+const CustomerController = require('../controllers/CustomerController');
+const SupplierController = require('../controllers/SupplierController');
+const AddressController = require('../controllers/AddressController');
 const authMiddleware = require('../middlewares/auth');
 
 const routes = new Router();
@@ -102,5 +105,27 @@ routes.get('/order-products/:id', OrderProductController.show);
 routes.post('/order-products', OrderProductController.store);
 routes.put('/order-products/:id', OrderProductController.update);
 routes.delete('/order-products/:id', OrderProductController.delete);
+
+// Clientes (Customers)
+routes.get('/customers', CustomerController.index);
+routes.get('/customers/:id', CustomerController.show);
+routes.post('/customers', CustomerController.store);
+routes.put('/customers/:id', CustomerController.update);
+routes.delete('/customers/:id', CustomerController.delete);
+
+// Fornecedores (Suppliers)
+routes.get('/suppliers', SupplierController.index);
+routes.get('/suppliers/:id', SupplierController.show);
+routes.post('/suppliers', SupplierController.store);
+routes.put('/suppliers/:id', SupplierController.update);
+routes.delete('/suppliers/:id', SupplierController.delete);
+
+// Endereços (Addresses)
+routes.get('/addresses/cep/:cep', AddressController.fetchByCep);
+routes.get('/addresses', AddressController.index);
+routes.get('/addresses/:id', AddressController.show);
+routes.post('/addresses', AddressController.store);
+routes.put('/addresses/:id', AddressController.update);
+routes.delete('/addresses/:id', AddressController.delete);
 
 module.exports = routes;
