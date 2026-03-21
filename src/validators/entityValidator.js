@@ -2,19 +2,19 @@ const { z } = require('zod');
 
 const customerSchema = z.object({
   body: z.object({
-    full_name: z.string({ required_error: "Nome completo é obrigatório" }).min(3),
-    email: z.string({ required_error: "Email é obrigatório" }).email(),
+    full_name: z.string().min(3),
+    email: z.string().email(),
     phone: z.string().optional(),
-    tax_id: z.string({ required_error: "CPF/CNPJ é obrigatório" }),
+    tax_id: z.string(),
     birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data deve estar no formato YYYY-MM-DD").optional()
   })
 });
 
 const supplierSchema = z.object({
   body: z.object({
-    company_name: z.string({ required_error: "Nome da empresa é obrigatório" }).min(2),
+    company_name: z.string().min(2),
     trade_name: z.string().optional(),
-    tax_id: z.string({ required_error: "CNPJ é obrigatório" }),
+    tax_id: z.string(),
     email: z.string().email().optional(),
     phone: z.string().optional()
   })
@@ -22,13 +22,13 @@ const supplierSchema = z.object({
 
 const addressSchema = z.object({
   body: z.object({
-    cep: z.string({ required_error: "CEP é obrigatório" }).regex(/^\d{5}-?\d{3}$/, "CEP inválido"),
-    logradouro: z.string({ required_error: "Logradouro é obrigatório" }),
-    numero: z.string({ required_error: "Número é obrigatório" }),
+    cep: z.string().regex(/^\d{5}-?\d{3}$/, "CEP inválido"),
+    logradouro: z.string(),
+    numero: z.string(),
     complemento: z.string().optional(),
-    bairro: z.string({ required_error: "Bairro é obrigatório" }),
-    localidade: z.string({ required_error: "Cidade é obrigatória" }),
-    uf: z.string({ required_error: "UF é obrigatória" }).length(2, "UF deve ter 2 caracteres"),
+    bairro: z.string(),
+    localidade: z.string(),
+    uf: z.string().length(2, "UF deve ter 2 caracteres"),
     customer_id: z.number().optional(),
     supplier_id: z.number().optional()
   })
@@ -36,10 +36,10 @@ const addressSchema = z.object({
 
 const productSchema = z.object({
   body: z.object({
-    sku: z.string({ required_error: "SKU é obrigatório" }),
-    name: z.string({ required_error: "Nome é obrigatório" }),
+    sku: z.string(),
+    name: z.string(),
     description: z.string().optional(),
-    product_status_id: z.number({ required_error: "ID do status do produto é obrigatório" }),
+    product_status_id: z.number(),
     regular_price: z.number().optional(),
     discount_price: z.number().optional(),
     quantity: z.number().int().optional(),
@@ -49,26 +49,26 @@ const productSchema = z.object({
 
 const categorySchema = z.object({
   body: z.object({
-    name: z.string({ required_error: "Nome é obrigatório" }),
+    name: z.string(),
     parent_id: z.number().optional()
   })
 });
 
 const tagSchema = z.object({
   body: z.object({
-    name: z.string({ required_error: "Nome é obrigatório" })
+    name: z.string()
   })
 });
 
 const roleSchema = z.object({
   body: z.object({
-    name: z.string({ required_error: "Nome é obrigatório" })
+    name: z.string()
   })
 });
 
 const couponSchema = z.object({
   body: z.object({
-    code: z.string({ required_error: "Código do cupom é obrigatório" }),
+    code: z.string(),
     description: z.string().optional(),
     discount_value: z.number().optional(),
     discount_type: z.string().optional(),
@@ -80,22 +80,22 @@ const couponSchema = z.object({
 
 const productStatusSchema = z.object({
   body: z.object({
-    name: z.string({ required_error: "Nome é obrigatório" })
+    name: z.string()
   })
 });
 
 const userUpdateSchema = z.object({
   body: z.object({
-    first_name: z.string().optional(),
-    last_name: z.string().optional(),
+    first_name: z.string().min(2).optional(),
+    last_name: z.string().min(2).optional(),
     email: z.string().email().optional(),
     password: z.string().min(6).optional()
   })
-});
+}).passthrough();
 
 const salesOrderSchema = z.object({
   body: z.object({
-    user_id: z.number({ required_error: "ID do usuário é obrigatório" }),
+    user_id: z.number(),
     coupon_id: z.number().optional(),
     session_id: z.number().optional(),
     order_status: z.string().optional(),
@@ -106,13 +106,13 @@ const salesOrderSchema = z.object({
 
 const sessionSchema = z.object({
   body: z.object({
-    user_id: z.number({ required_error: "ID do usuário é obrigatório" })
+    user_id: z.number()
   })
 });
 
 const ccTransactionSchema = z.object({
   body: z.object({
-    order_id: z.number({ required_error: "ID do pedido é obrigatório" }),
+    order_id: z.number(),
     trans_date: z.string().optional(),
     trans_status: z.string().optional(),
     amount: z.number().optional()
@@ -121,9 +121,9 @@ const ccTransactionSchema = z.object({
 
 const orderProductSchema = z.object({
   body: z.object({
-    order_id: z.number({ required_error: "ID do pedido é obrigatório" }),
-    product_id: z.number({ required_error: "ID do produto é obrigatório" }),
-    quantity: z.number().int({ required_error: "Quantidade é obrigatória" }),
+    order_id: z.number(),
+    product_id: z.number(),
+    quantity: z.number().int(),
     price: z.number().optional()
   })
 });

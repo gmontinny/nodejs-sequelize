@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('./utils/zodPortugueseErrorMap');
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const routes = require('./routes');

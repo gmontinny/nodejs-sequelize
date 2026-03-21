@@ -14,18 +14,25 @@ Este projeto é uma simulação de uma API de e-commerce robusta, construída co
 - **Kubernetes**: Manifestos para orquestração de containers (Deployment, Service, ConfigMap, Secrets).
 - **Terraform**: Infraestrutura como código (IaC) para provisionamento de clusters Kubernetes na AWS (EKS), Azure (AKS) e GCP (GKE).
 - **BcryptJS**: Para hashing de senhas.
-- **Zod**: Validação de esquemas para garantir a integridade dos dados de entrada (body, query, params).
+- **Zod**: Validação de esquemas totalmente internacionalizada para Português Brasil.
 - **Axios**: Cliente HTTP para consumir a API externa ViaCEP.
 
 ## 🛡️ Validação de Dados com Zod
 
 A aplicação utiliza a biblioteca **Zod** para garantir que os dados enviados para a API (via `body`, `query` ou `params`) estejam corretos antes mesmo de chegarem aos Controllers.
 
+### Internacionalização (i18n)
+Todas as mensagens de erro foram traduzidas para **Português Brasil** através de um `ErrorMap` customizado centralizado em `src/utils/zodPortugueseErrorMap.js`. Isso garante que:
+- Campos obrigatórios retornem "Este campo é obrigatório".
+- Erros de tipo informem o que era esperado (ex: "Esperado texto, mas recebeu número").
+- Regras de e-mail, URL e tamanho mínimo/máximo sejam amigáveis ao usuário brasileiro.
+
 ### Como funciona?
 
-1.  **Definição de Schemas**: Localizados em `src/validators/`, os schemas definem o formato esperado, tipos de dados (string, number, boolean) e regras de validação (email válido, tamanho mínimo, campos obrigatórios).
+1.  **Definição de Schemas**: Localizados em `src/validators/`, os schemas definem o formato esperado, tipos de dados (string, number, boolean) e regras de validação.
 2.  **Middleware de Validação**: O arquivo `src/middlewares/validate.js` contém uma função que intercepta a requisição e a valida contra o schema Zod correspondente.
-3.  **Interceptação de Erros**: Se os dados forem inválidos, a API interrompe o processamento e retorna um erro `400 Bad Request` com uma lista detalhada dos campos que falharam.
+3.  **Tradução Global**: O `z.setErrorMap()` é configurado no `src/app.js` para aplicar as traduções em todo o projeto automaticamente.
+4.  **Interceptação de Erros**: Se os dados forem inválidos, a API interrompe o processamento e retorna um erro `400 Bad Request` com uma lista detalhada dos campos que falharam.
 
 ### Exemplo de Resposta de Erro
 ```json
@@ -34,11 +41,11 @@ A aplicação utiliza a biblioteca **Zod** para garantir que os dados enviados p
   "details": [
     {
       "path": "body.email",
-      "message": "Invalid email"
+      "message": "Email inválido"
     },
     {
       "path": "body.password",
-      "message": "String must contain at least 6 character(s)"
+      "message": "Deve ter no mínimo 6 caracteres"
     }
   ]
 }
@@ -47,6 +54,8 @@ A aplicação utiliza a biblioteca **Zod** para garantir que os dados enviados p
 ### Vantagens
 - **Segurança**: Impede a entrada de dados malformados no banco de dados.
 - **Fail-fast**: Erros são detectados logo no início do ciclo da requisição.
+- **Robustez**: O sistema trata erros internos no validador (como objetos nulos ou indefinidos), garantindo que a API sempre responda com um erro 400 estruturado em vez de falhas 500.
+- **Flexibilidade**: Suporte a atualizações parciais (`PUT`) com validação de campos mínimos e permissão de campos extras controlados via `.passthrough()`.
 - **Documentação Implícita**: Os schemas servem como uma definição clara do contrato de cada endpoint.
 
 ## 🏗️ Arquitetura do Projeto
